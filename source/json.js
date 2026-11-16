@@ -8,8 +8,6 @@ const plugins = {
 
 const jsonRules = {
 	...pluginUnicorn.configs['recommended-json'].rules,
-	// TODO: Enable again when using `eslint-plugin-unicorn` v81. Its autofix changes the `http:` JSON Schema meta-schema identifiers in `$schema`, which validators look up by the exact URL.
-	'unicorn/prefer-https': 'off',
 	// Tools and code often require the names of JSON files and their folders, like `locales/en-US.json`, `_locales/zh_CN/messages.json` in browser extensions, and `Contents.json` in Xcode asset catalogs.
 	'unicorn/filename-case': 'off',
 	// In JSON, it only checks filenames, which tools often require, like `cypress.env.json` and `tsconfig.lib.json`.

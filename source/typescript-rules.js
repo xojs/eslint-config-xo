@@ -140,13 +140,6 @@ export const typescriptRules = {
 					message: 'The `object` type is hard to use. Use `Record<string, unknown>` instead. See: https://github.com/typescript-eslint/typescript-eslint/pull/848',
 					fixWith: 'Record<string, unknown>',
 				},
-				null: {
-					message: 'Use `undefined` instead. See: https://github.com/sindresorhus/meta/issues/7',
-					// Not an autofix, because `null` from types we don't control (React refs, DOM APIs) cannot be replaced with `undefined`.
-					suggest: [
-						'undefined',
-					],
-				},
 				Buffer: {
 					message: 'Use Uint8Array instead. See: https://sindresorhus.com/blog/goodbye-nodejs-buffer',
 					suggest: [
@@ -303,11 +296,6 @@ export const typescriptRules = {
 	'@typescript-eslint/no-dynamic-delete': 'error',
 	'no-empty-function': 'off',
 	'@typescript-eslint/no-empty-function': 'error',
-	// Allow `() => undefined` as a no-op function, since `@typescript-eslint/no-empty-function` forbids `() => {}`.
-	// TODO: Enable again when using `eslint-plugin-unicorn` v81. Removing `return undefined` changes inferred return types from `undefined` to `void` and can produce empty functions.
-	'unicorn/no-useless-undefined': 'off',
-	// TODO: Enable again when using `eslint-plugin-unicorn` v81. It ignores declared callable types, so `const callback: (value: number) => number = () => 1; callback(2);` is incorrectly reported as having too many arguments.
-	'unicorn/no-invalid-argument-count': 'off',
 	'@typescript-eslint/no-empty-object-type': 'error',
 
 	// TODO: Try to enable this again in 2027. In 2026, it still reported 341 cases in `got`.
@@ -663,7 +651,8 @@ export const typescriptRules = {
 	'n/no-unsupported-features/es-syntax': 'off',
 	'n/no-unsupported-features/es-builtins': 'off',
 
-	// Even though we already use `@typescript-eslint/no-restricted-types`, `unicorn/no-null` is useful for catching literal usage.
+	// `unicorn/no-null` handles both types and literals so users can disable both with one rule. https://github.com/xojs/eslint-config-xo/issues/138
+	// `unicorn/no-null` suggests replacing the `null` type without autofixing it, since external APIs can require `null`.
 	// https://github.com/xojs/eslint-config-xo-typescript/issues/69
 	// 'unicorn/no-null': 'off',
 

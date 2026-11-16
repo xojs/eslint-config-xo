@@ -48,11 +48,8 @@ export const pluginsRules = {
 	'unicorn/no-unreadable-for-of-expression': 'off',
 	// TODO: Enable when less aggressive. It flags the normal pattern of reassigning a top-level variable from inside a callback (e.g. a counter in `setInterval`).
 	'unicorn/no-top-level-assignment-in-function': 'off',
-	// TODO: Enable again when using `eslint-plugin-unicorn` v81. It reports a replacement that is a function declared in the same file (`string.replace(regex, replacer)`), which is the safe form the rule recommends.
-	'unicorn/no-unsafe-string-replacement': 'off',
 	// Not in `eslint-plugin-unicorn`'s recommended config. `import.meta.dirname` and `import.meta.filename` are available in Node.js 20.11 and later.
-	// TODO: Enable again when using `eslint-plugin-unicorn` v81. Its autofix removes the trailing path separator from `fileURLToPath(new URL('.', import.meta.url))`.
-	'unicorn/prefer-import-meta-properties': 'off',
+	'unicorn/prefer-import-meta-properties': 'error',
 	// Not in `eslint-plugin-unicorn`'s recommended config. Also enabled for HTML files in `html.js`.
 	'unicorn/no-invalid-file-input-accept': 'error',
 	'import-x/default': 'error',

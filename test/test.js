@@ -35,14 +35,14 @@ async function runEslint(string, config, {filePath} = {}) {
 	return firstResult.messages;
 }
 
-async function loadConfigWithoutTypeScript({typescriptSource} = {}) {
+async function loadConfigWithoutTypeScript({typescriptSource = missingTypeScriptSource} = {}) {
 	const temporaryDirectory = await fs.mkdtemp(path.join(process.cwd(), 'test', 'no-typescript-'));
 	try {
 		await Promise.all([
 			fs.copyFile('index.js', path.join(temporaryDirectory, 'index.js')),
 			fs.cp('source', path.join(temporaryDirectory, 'source'), {recursive: true}),
 		]);
-		await fs.writeFile(path.join(temporaryDirectory, 'source', 'typescript.js'), typescriptSource ?? missingTypeScriptSource);
+		await fs.writeFile(path.join(temporaryDirectory, 'source', 'typescript.js'), typescriptSource);
 
 		return {temporaryDirectory, configModule: await import(`${pathToFileURL(path.join(temporaryDirectory, 'index.js')).href}?cache-bust=${Date.now()}`)};
 	} catch (error) {
@@ -177,8 +177,26 @@ test('unicorn/no-useless-undefined does not conflict with other rules', async ()
 	const noopErrors = await runEslint('export const noop = () => undefined;\n', eslintConfigXo(), {filePath: 'test/fixture.ts'});
 	assert.deepEqual(noopErrors, []);
 
+	// Unicorn preserves `() => undefined` and `return undefined` to avoid empty functions and changing inferred return types to `void`.
 	const functionErrors = await runEslint('export function noop() {\n\treturn undefined;\n}\n', eslintConfigXo(), {filePath: 'test/fixture.ts'});
 	assert.deepEqual(functionErrors, []);
+});
+
+test('unicorn/no-invalid-argument-count respects declared callable types', async () => {
+	const errors = await runEslint('const callback: (value: number) => number = () => 1;\ncallback(2);\ncallback(2, 3);\n', eslintConfigXo(), {filePath: 'test/fixture.ts'});
+	assert.deepEqual(errors.filter(error => error.ruleId === 'unicorn/no-invalid-argument-count').map(error => error.line), [3]);
+});
+
+test('unicorn/no-unsafe-string-replacement allows locally declared replacement functions', async () => {
+	const code = 'function replacer() {return "x";}\nexport const replace = (text, value) => text.replace(/x/g, replacer)\n\t.replace(/x/g, value);\n';
+	const errors = await runEslint(code, eslintConfigXo(), {filePath: 'index.js'});
+	assert.deepEqual(errors.filter(error => error.ruleId === 'unicorn/no-unsafe-string-replacement').map(error => error.line), [3]);
+});
+
+test('unicorn/prefer-import-meta-properties preserves trailing path separators', async () => {
+	const code = 'import {fileURLToPath} from "node:url";\nexport const directory = fileURLToPath(new URL(".", import.meta.url));\nexport const file = fileURLToPath(import.meta.url);\n';
+	const errors = await runEslint(code, eslintConfigXo(), {filePath: 'index.js'});
+	assert.deepEqual(errors.filter(error => error.ruleId === 'unicorn/prefer-import-meta-properties').map(error => error.line), [3]);
 });
 
 test('unicorn/prefer-await allows a promise chain discarded with `void`', async () => {
@@ -193,7 +211,8 @@ test('typescript', async () => {
 
 test('typescript - the `null` type is suggested to be `undefined` but not autofixed', async () => {
 	const errors = await runEslint('export type Value = string | null;\n', eslintConfigXo(), {filePath: 'test/fixture.ts'});
-	const message = errors.find(error => error.ruleId === '@typescript-eslint/no-restricted-types');
+	assert.ok(!hasRule(errors, '@typescript-eslint/no-restricted-types'));
+	const message = errors.find(error => error.ruleId === 'unicorn/no-null');
 	assert.ok(message);
 	assert.equal(message.fix, undefined);
 	assert.deepEqual(message.suggestions.map(suggestion => suggestion.fix.text), ['undefined']);
@@ -985,11 +1004,12 @@ test('unicorn/name-replacements ignores third-party class names in CSS and HTML'
 });
 
 test('unicorn rules ignore file and class names that tools require', async () => {
+	// Unicorn allows GitHub's required names, including `pull_request_template.md` in the root, `docs`, and `.github`, and `.github/ISSUE_TEMPLATE/`.
 	const requiredPaths = [
 		'pull_request_template.md',
 		'docs/pull_request_template.md',
 		'.github/pull_request_template.md',
-		'.github/ISSUE_TEMPLATE/bug_report.md',
+		'.github/ISSUE_TEMPLATE/bug-report.md',
 		'_locales/zh_CN/messages.json',
 		'ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json',
 		'locales/en-US.json',
@@ -1012,9 +1032,9 @@ test('unicorn rules ignore file and class names that tools require', async () =>
 	const htmlErrors = await runEslint('<ul class="sub-menu"></ul>\n', eslintConfigXo(), {filePath: 'test/fixture.html'});
 	assert.ok(!hasRule(htmlErrors, 'unicorn/consistent-compound-words'));
 
-	// Markdown filename checks are temporarily disabled.
+	// Markdown filename checks still apply to ordinary files.
 	const markdownErrors = await runEslint('# Title\n', eslintConfigXo(), {filePath: 'docs/Guide.md'});
-	assert.ok(!hasRule(markdownErrors, 'unicorn/filename-case'));
+	assert.ok(hasRule(markdownErrors, 'unicorn/filename-case'));
 
 	// A pull request template with only a comment.
 	const templateErrors = await runEslint('<!-- Describe the change. -->\n', eslintConfigXo(), {filePath: '.github/pull_request_template.md'});
@@ -1033,9 +1053,13 @@ test('unicorn rules that are not in the language presets', async () => {
 });
 
 test('json - unicorn/prefer-https keeps JSON Schema identifiers', async () => {
-	// eslint-disable-next-line unicorn/prefer-https -- The fixture needs the HTTP meta-schema identifier.
+	// Validators look up the HTTP meta-schema identifier by its exact URL.
 	const errors = await runEslint('{\n\t"$schema": "http://json-schema.org/draft-07/schema#"\n}\n', eslintConfigXo(), {filePath: 'test/fixture.json'});
 	assert.ok(!hasRule(errors, 'unicorn/prefer-https'));
+
+	// eslint-disable-next-line unicorn/prefer-https -- The fixture needs an HTTP URL.
+	const websiteErrors = await runEslint('{"website": "http://example.com"}\n', eslintConfigXo(), {filePath: 'test/fixture.json'});
+	assert.ok(hasRule(websiteErrors, 'unicorn/prefer-https'));
 });
 
 test('html - flags an invalid file input `accept` value', async () => {

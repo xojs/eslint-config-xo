@@ -3,9 +3,6 @@ import pluginUnicorn from 'eslint-plugin-unicorn';
 
 const markdownRules = {
 	...pluginUnicorn.configs['recommended-markdown'].rules,
-	// GitHub requires names like `.github/pull_request_template.md` and `.github/ISSUE_TEMPLATE/`.
-	// TODO: Enable again when using `eslint-plugin-unicorn` v81. It also rejects GitHub's required `pull_request_template.md` filenames in the root and `docs` directories.
-	'unicorn/filename-case': 'off',
 	// Allow files with only a comment, like a pull request template with instructions that should not show in the pull request.
 	'unicorn/no-empty-file': [
 		'error',
