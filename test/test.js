@@ -1072,12 +1072,13 @@ test('html - flags an invalid file input `accept` value', async () => {
 });
 
 test('html - prettier disables conflicting style rules', async () => {
-	const fixture = '<!doctype html>\n<html>\n      <body><p>x</p></body>\n</html>\n';
+	const fixture = '<!doctype html>\n<html>\n      <body><p>x<br /></p></body>\n</html>\n';
 
 	// Without prettier, the HTML style rules fire.
 	const baseErrors = await runEslint(fixture, eslintConfigXo(), {filePath: 'test/fixture.html'});
 	assert.ok(hasRule(baseErrors, '@html-eslint/indent'));
 	assert.ok(hasRule(baseErrors, '@html-eslint/element-newline'));
+	assert.ok(hasRule(baseErrors, '@html-eslint/require-closing-tags'));
 
 	for (const prettier of ['compat', true]) {
 		// Both `prettier` modes disable the conflicting style rules...
@@ -1085,6 +1086,8 @@ test('html - prettier disables conflicting style rules', async () => {
 		const errors = await runEslint(fixture, eslintConfigXo({prettier}), {filePath: 'test/fixture.html'});
 		assert.ok(!hasRule(errors, '@html-eslint/indent'));
 		assert.ok(!hasRule(errors, '@html-eslint/element-newline'));
+		// Not covered by `eslint-config-prettier`, so XO turns it off itself.
+		assert.ok(!hasRule(errors, '@html-eslint/require-closing-tags'));
 
 		// ...but non-conflicting HTML rules stay on.
 		assert.ok(hasRule(errors, '@html-eslint/require-lang'));

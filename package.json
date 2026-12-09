@@ -59,7 +59,7 @@
 		"@html-eslint/eslint-plugin": "^0.69.0",
 		"@stylistic/eslint-plugin": "^6.1.0",
 		"confusing-browser-globals": "^1.0.11",
-		"eslint-config-prettier": "^10.1.8",
+		"eslint-config-prettier": "^10.2.0",
 		"eslint-cssicorn": "^0.3.0",
 		"eslint-import-resolver-typescript": "^4.4.6",
 		"eslint-node-test": "^1.0.1",

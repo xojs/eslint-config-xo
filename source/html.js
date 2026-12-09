@@ -1,22 +1,14 @@
 import html from '@html-eslint/eslint-plugin';
 import pluginUnicorn from 'eslint-plugin-unicorn';
+import eslintConfigPrettier from 'eslint-config-prettier';
 
 const {languageOptions} = html.configs['flat/recommended'];
 
-// Style rules that conflict with Prettier's HTML formatting. Disabled when the `prettier` option is enabled. `eslint-config-prettier` does not yet cover `@html-eslint`: https://github.com/prettier/eslint-config-prettier/issues/248
-const prettierConflictingRules = [
-	'@html-eslint/attrs-newline',
-	'@html-eslint/class-spacing',
-	'@html-eslint/element-newline',
-	'@html-eslint/indent',
-	'@html-eslint/lowercase',
-	'@html-eslint/no-extra-spacing-tags',
-	'@html-eslint/no-extra-spacing-text',
-	'@html-eslint/no-multiple-empty-lines',
-	'@html-eslint/no-trailing-spaces',
-	'@html-eslint/quotes',
-	'@html-eslint/require-closing-tags',
-];
+// Style rules that conflict with Prettier's HTML formatting but are not turned off by `eslint-config-prettier`. Disabled when the `prettier` option is enabled.
+const prettierConflictingRules = {
+	'@html-eslint/lowercase': 'off',
+	'@html-eslint/require-closing-tags': 'off',
+};
 
 export function getHtmlConfig({space = false, prettier = false} = {}) {
 	const indent = space ? (typeof space === 'number' ? space : 2) : 'tab';
@@ -126,7 +118,10 @@ export function getHtmlConfig({space = false, prettier = false} = {}) {
 				'double',
 			],
 			'@html-eslint/sort-attrs': 'error',
-			...(prettier && Object.fromEntries(prettierConflictingRules.map(rule => [rule, 'off']))),
+			...(prettier && {
+				...eslintConfigPrettier.rules,
+				...prettierConflictingRules,
+			}),
 		},
 	};
 }
