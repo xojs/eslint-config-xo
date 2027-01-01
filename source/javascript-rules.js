@@ -379,7 +379,7 @@ export const javascriptRules = {
 	],
 	'@stylistic/keyword-spacing': 'error',
 	'@stylistic/linebreak-style': [
-		process.platform === 'win32' ? 'off' : 'error', // eslint-disable-line n/prefer-global/process
+		process.platform === 'win32' ? 'off' : 'error', // eslint-disable-line n/prefer-global/process -- Only checking the OS
 		'unix',
 	],
 	'@stylistic/lines-between-class-members': [

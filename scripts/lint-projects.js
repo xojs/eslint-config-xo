@@ -106,7 +106,7 @@ const recordMessage = (projectName, filePath, message) => {
 
 for (const projectDirectory of projectDirectories) {
 	const projectName = path.basename(projectDirectory);
-	// eslint-disable-next-line no-await-in-loop
+	// eslint-disable-next-line no-await-in-loop -- Projects are linted sequentially
 	const results = await lintProject(projectDirectory);
 
 	for (const {filePath, messages} of results) {
