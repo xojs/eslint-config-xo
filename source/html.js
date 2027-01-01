@@ -4,12 +4,6 @@ import eslintConfigPrettier from 'eslint-config-prettier';
 
 const {languageOptions} = html.configs['flat/recommended'];
 
-// Style rules that conflict with Prettier's HTML formatting but are not turned off by `eslint-config-prettier`. Disabled when the `prettier` option is enabled.
-const prettierConflictingRules = {
-	'@html-eslint/lowercase': 'off',
-	'@html-eslint/require-closing-tags': 'off',
-};
-
 export function getHtmlConfig({space = false, prettier = false} = {}) {
 	const indent = space ? (typeof space === 'number' ? space : 2) : 'tab';
 
@@ -120,7 +114,6 @@ export function getHtmlConfig({space = false, prettier = false} = {}) {
 			'@html-eslint/sort-attrs': 'error',
 			...(prettier && {
 				...eslintConfigPrettier.rules,
-				...prettierConflictingRules,
 			}),
 		},
 	};

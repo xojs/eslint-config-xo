@@ -1086,7 +1086,6 @@ test('html - prettier disables conflicting style rules', async () => {
 		const errors = await runEslint(fixture, eslintConfigXo({prettier}), {filePath: 'test/fixture.html'});
 		assert.ok(!hasRule(errors, '@html-eslint/indent'));
 		assert.ok(!hasRule(errors, '@html-eslint/element-newline'));
-		// Not covered by `eslint-config-prettier`, so XO turns it off itself.
 		assert.ok(!hasRule(errors, '@html-eslint/require-closing-tags'));
 
 		// ...but non-conflicting HTML rules stay on.
