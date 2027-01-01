@@ -55,7 +55,7 @@ test('node', async () => {
 	for (const config of [eslintConfigXo(), eslintConfigXo({space: true})]) {
 		assert.ok(Array.isArray(config));
 
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint('\'use strict\';\nconsole.log("unicorn")\n', config);
 		assert.ok(hasRule(errors, '@stylistic/quotes'));
 	}
@@ -101,7 +101,7 @@ test('common config files are parsed as JSONC', async () => {
 		'.dprint.json',
 		'foo.jsonc',
 	]) {
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint(source, config, {filePath});
 		assert.deepEqual(errors, [], filePath);
 	}
@@ -129,7 +129,7 @@ test('browser', async () => {
 	for (const config of [eslintConfigXo({browser: true}), eslintConfigXo({browser: true, space: true})]) {
 		assert.ok(Array.isArray(config));
 
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint('\'use strict\';\nprocess.exit();\n', config);
 		assert.ok(hasRule(errors, 'no-undef'));
 	}
@@ -257,7 +257,7 @@ test('jsdoc file pragmas do not fail check-tag-names', async () => {
 		['index.js', '/** @jest-environment jsdom */\nconst value = 1;\nvoid value;\n'],
 		['index.js', '/** @vitest-environment jsdom */\nconst value = 1;\nvoid value;\n'],
 	]) {
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint(code, eslintConfigXo(), {filePath});
 		assert.ok(errors.every(error => !error.fatal));
 		assert.ok(!hasRule(errors, 'jsdoc/check-tag-names'));
@@ -326,7 +326,7 @@ test('typescript jsx pragmas do not fail check-tag-names', async () => {
 		['test/fixture.ts', '/** @jsxImportSource react */\nconst value = 1;\nvoid value;\n'],
 		['test/fixture.ts', '/** @jsxRuntime automatic */\nconst value = 1;\nvoid value;\n'],
 	]) {
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint(code, eslintConfigXo(), {filePath});
 		assert.ok(errors.every(error => !error.fatal));
 		assert.ok(!hasRule(errors, 'jsdoc/check-tag-names'));
@@ -466,7 +466,7 @@ test('jsdoc allows ambient type namespaces in javascript', async () => {
 		['index.jsx', '/** @returns {Preact.JSX.Element} */\nexport function Foo() {\n\treturn <div />;\n}\n'],
 		['index.js', '/** @returns {AsyncGenerator<string, void, unknown>} */\nexport async function *foo() {\n\tyield \'value\';\n}\n'],
 	]) {
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint(code, eslintConfigXo(), {filePath});
 		assert.ok(errors.every(error => !error.fatal));
 		assert.ok(!hasRule(errors, 'jsdoc/no-undefined-types'));
@@ -513,7 +513,7 @@ test('restricted imports - typescript', async () => {
 test('no-loop-func - reports in javascript and typescript', async () => {
 	const code = 'export const functions = [];\nfor (var index = 0; index < 3; index++) {\n\tfunctions.push(() => index);\n}\n';
 	for (const filePath of ['index.js', 'test/fixture.ts']) {
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint(code, eslintConfigXo(), {filePath});
 		assert.ok(hasRule(errors, 'no-loop-func'));
 	}
@@ -539,7 +539,7 @@ test('n/prefer-global - timers and crypto use the globals', async () => {
 
 test('CommonJS extensions are not linted with XO rules', async () => {
 	for (const filePath of ['index.cjs', 'index.cts']) {
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint('var foo = 1;\nmodule.exports = foo;\n', eslintConfigXo(), {filePath});
 		assert.ok(!hasRule(errors, 'no-var'));
 	}
@@ -593,13 +593,13 @@ test('typescript - private members do not allow a `_` prefix', async () => {
 	const lint = code => runEslint(code, eslintConfigXo(), {filePath: 'test/fixture.ts'});
 
 	for (const member of ['private _foo = 1;', 'private _bar() {\n\t\treturn 1;\n\t}', 'private get _baz() {\n\t\treturn 1;\n\t}', 'constructor(private readonly _qux: number) {}']) {
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await lint(`export class Foo {\n\t${member}\n}\n`);
 		assert.ok(hasRule(errors, '@typescript-eslint/naming-convention'), member);
 	}
 
 	for (const member of ['private foo = 1;', '#foo = 1;', '_foo = 1;', 'protected _foo = 1;']) {
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await lint(`export class Foo {\n\t${member}\n}\n`);
 		assert.ok(!hasRule(errors, '@typescript-eslint/naming-convention'), member);
 	}
@@ -693,7 +693,7 @@ test('capitalized-comments - does not flag commented-out code keywords', async (
 	];
 
 	for (const code of codeKeywords) {
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint(code, eslintConfigXo());
 		assert.ok(!hasRule(errors, 'capitalized-comments'), `Expected no capitalized-comments error for: ${code.trim()}`);
 	}
@@ -711,7 +711,7 @@ test('capitalized-comments - ignores tool ignore directives', async () => {
 	];
 
 	for (const code of directives) {
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint(code, eslintConfigXo());
 		assert.ok(!hasRule(errors, 'capitalized-comments'), `Expected no capitalized-comments error for: ${code.trim()}`);
 	}
@@ -750,7 +750,7 @@ export function foo() {
 				expected: false,
 			},
 		]) {
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint(fixture, config);
 		assert.equal(hasRule(errors, '@stylistic/indent'), expected);
 	}
@@ -805,7 +805,7 @@ test('prettier - does not enforce no-mixed-operators, as Prettier removes the pa
 	const fixture = 'export const foo = (a, b, c) => a + b / c;\n';
 
 	for (const prettier of ['compat', true]) {
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint(fixture, eslintConfigXo({prettier}), {filePath: 'index.js'});
 		assert.ok(!hasRule(errors, '@stylistic/no-mixed-operators'));
 	}
@@ -818,7 +818,7 @@ test('prettier - does not enforce list-style, as Prettier keeps short objects on
 	const fixture = 'export const foo = {a: 1, b: 2, c: 3, d: 4};\n';
 
 	for (const prettier of ['compat', true]) {
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint(fixture, eslintConfigXo({prettier}), {filePath: 'index.js'});
 		assert.ok(!hasRule(errors, '@stylistic/list-style'));
 		assert.ok(!hasRule(errors, 'prettier/prettier'));
@@ -894,7 +894,7 @@ test('no TypeScript install skips TypeScript files and omits the parser export',
 	assert.equal(declarationErrors[0].message, 'File ignored because no matching configuration was supplied.');
 
 	for (const filePath of ['index.d.mts', 'index.d.cts']) {
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const declarationVariantErrors = await runEslint(
 			'export type Foo = string;\n',
 			noTypeScriptConfig,
@@ -1019,7 +1019,7 @@ test('unicorn rules ignore file and class names that tools require', async () =>
 
 	for (const filePath of requiredPaths) {
 		const code = filePath.endsWith('.md') ? '# Title\n' : '{}\n';
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint(code, eslintConfigXo(), {filePath});
 		assert.ok(!hasRule(errors, 'unicorn/filename-case'), filePath);
 		assert.ok(!hasRule(errors, 'unicorn/name-replacements'), filePath);
@@ -1082,7 +1082,7 @@ test('html - prettier disables conflicting style rules', async () => {
 
 	for (const prettier of ['compat', true]) {
 		// Both `prettier` modes disable the conflicting style rules...
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint(fixture, eslintConfigXo({prettier}), {filePath: 'test/fixture.html'});
 		assert.ok(!hasRule(errors, '@html-eslint/indent'));
 		assert.ok(!hasRule(errors, '@html-eslint/element-newline'));
@@ -1131,7 +1131,7 @@ test('regexp - applies to typescript files', async () => {
 
 test('prefer-regexp-exec - overlapping rules are disabled', async () => {
 	for (const filePath of ['test/fixture.js', 'test/fixture.ts']) {
-		// eslint-disable-next-line no-await-in-loop
+		// eslint-disable-next-line no-await-in-loop -- Cases run sequentially
 		const errors = await runEslint(
 			'export const match = "foo".match(/foo/);\n',
 			eslintConfigXo(),
